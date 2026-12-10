@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: SworkStats
+## Version: 1.0.0
+## Author: Swork
+## Notes: Inline stat conversions and an attributed summary versus equipped gear. Replaces RatingBuster and StatLogic on WoW Forever 1.60. No settings; type /ss toggle to switch off.
+
+SworkStats.lua
