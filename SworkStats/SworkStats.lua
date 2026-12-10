@@ -339,10 +339,12 @@ local function parseLink(link)
   local stats = {}
   local dps = 0
   local line2 = nil
+  local line3 = nil
   for i = 2, numLines do
     local text = scannerLineText(i)
     if text then
       if i == 2 then line2 = text end
+      if i == 3 then line3 = text end
       local lower = string.lower(text)
       local dpsText = string.match(lower, "%(([%d%.]+) dps%)")
       if dpsText then dps = tonumber(dpsText) or dps end
@@ -353,11 +355,22 @@ local function parseLink(link)
     end
   end
   local invType = nil
-  if C_Item and C_Item.GetItemEquipLoc then
-    local ok, loc = pcall(C_Item.GetItemEquipLoc, link)
-    if ok and loc and loc ~= "" then invType = loc end
+  local function takeInvType(loc)
+    if type(loc) == "string" and string.find(loc, "^INVTYPE_") then invType = loc end
   end
-  if not invType then invType = invTypeFromLine2(line2) end
+  if C_Item and C_Item.GetItemInfo then
+    local ok, loc = pcall(function() return select(9, C_Item.GetItemInfo(link)) end)
+    if ok then takeInvType(loc) end
+  end
+  if not invType and C_Item and C_Item.GetItemInfoInstant then
+    local ok, _id, _type, loc4, loc5 = pcall(C_Item.GetItemInfoInstant, link)
+    if ok then takeInvType(loc4) takeInvType(loc5) end
+  end
+  if not invType and C_Item and C_Item.GetItemEquipLoc then
+    local ok, loc = pcall(C_Item.GetItemEquipLoc, link)
+    if ok then takeInvType(loc) end
+  end
+  if not invType then invType = invTypeFromLine2(line2) or invTypeFromLine2(line3) end
   local parsed = { stats = stats, dps = dps, numLines = numLines, invType = invType }
   if parseCacheCount >= CACHE_LIMIT then
     for k in pairs(parseCache) do parseCache[k] = nil end
