@@ -767,6 +767,22 @@ local function hideNativeComparison(tooltip)
   end
 end
 
+local pendingCompareHide = {}
+
+-- The native comparison block may only appear after the post-call. Re-hide
+-- it on the next frame via a one-shot OnUpdate check per refresh.
+local function ensureCompareHook(tooltip)
+  if tooltip.SworkCompareHooked then return end
+  tooltip.SworkCompareHooked = true
+  tooltip:HookScript("OnUpdate", function(self)
+    if pendingCompareHide[self] then
+      pendingCompareHide[self] = nil
+      hideNativeComparison(self)
+      if self.Show then self:Show() end
+    end
+  end)
+end
+
 local function processTooltipItem(tooltip, tooltipData)
   if not enabled or not tooltip then return end
   local name = tooltip:GetName()
@@ -786,6 +802,8 @@ local function processTooltipItem(tooltip, tooltipData)
   if name == "ShoppingTooltip1" or name == "ShoppingTooltip2"
     or name == "ItemRefShoppingTooltip1" or name == "ItemRefShoppingTooltip2" then
     hideNativeComparison(tooltip)
+    pendingCompareHide[tooltip] = true
+    ensureCompareHook(tooltip)
   end
   if name == "GameTooltip" then
     addSummary(tooltip, link, parsed, class, level)
