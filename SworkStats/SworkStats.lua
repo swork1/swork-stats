@@ -485,9 +485,9 @@ end
 -- =====================================================================
 
 local EPS = 0.0001
-local DELTA_POS = "ff87b77a"
-local DELTA_NEG = "ffc47a74"
-local DELTA_ZERO = "ff8a8a8a"
+local DELTA_POS = "ff00ff00"
+local DELTA_NEG = "ffff0000"
+local DELTA_ZERO = "ff808080"
 
 local function isZero(v)
   return math.abs(v or 0) < EPS
@@ -529,7 +529,6 @@ local function formatValue(total, delta, kind, totalColor)
     deltaText = string.format("(%s%d)", signText, math.abs(dd))
   end
   local tc = totalColor or "ffffffff"
-  if isZero(total) then tc = DELTA_ZERO end
   return "|c" .. tc .. totalText .. "|r |c" .. deltaColor(delta) .. deltaText .. "|r"
 end
 
@@ -608,14 +607,14 @@ end
 -- =====================================================================
 
 local COL = {
-  STR = "ffd98a8a", AGI = "ff8fb8c9", STA = "ffd9b380",
-  INT = "ffa79bcf", SPI = "ffcfa3b8", ARMOR = "ff9aa7b5",
-  DEFENSE = "ffcfc08a", HIT = "ffcf9a7a", SPELL = "ff93a1c4",
-  HP = "ffd9b380", MANA = "ffa79bcf",
+  STR = "ffff4081", AGI = "ff00e5ff", STA = "ffffc400",
+  INT = "ff7c4dff", SPI = "ffff80ab", ARMOR = "ff448aff",
+  DEFENSE = "ffffd740", HIT = "ffff6d00", SPELL = "ff536dfe",
+  HP = "ffffc400", MANA = "ff7c4dff",
 }
 local RES_COL = {
-  RES_FIRE = "ffc98a6b", RES_FROST = "ff9fc3cf", RES_NATURE = "ffa3bfa0",
-  RES_SHADOW = "ffb39bc4", RES_ARCANE = "ffc4a3c9", RES_HOLY = "ffd3c69a",
+  RES_FIRE = "ffff5722", RES_FROST = "ff82b1ff", RES_NATURE = "ffaeea00",
+  RES_SHADOW = "ffab47bc", RES_ARCANE = "ffea80fc", RES_HOLY = "ffffecb3",
 }
 local RES_LABEL = {
   RES_FIRE = "Fire Resistance", RES_FROST = "Frost Resistance",
@@ -706,7 +705,7 @@ local function addSummary(tooltip, candidateLink, candParsed, class, level)
 
   if not state.anyDelta then return end
   tooltip:AddLine("|cff808080" .. string.rep("-", 30) .. "|r", 1, 1, 1)
-  tooltip:AddLine("|cffD8C690SworkStats|r", 1, 1, 1)
+  tooltip:AddLine("|cffFFFF00SworkStats|r", 1, 1, 1)
   for i = 1, #rows do
     tooltip:AddDoubleLine(rows[i].label, rows[i].right, 1, 1, 1, 1, 1, 1)
   end
@@ -851,9 +850,9 @@ SlashCmdList["SWORKSTATS"] = function(msg)
   cmd = string.gsub(cmd, "%s+$", "")
   if cmd == "toggle" then
     enabled = not enabled
-    print("|cffD8C690SworkStats:|r " .. (enabled and "on" or "off"))
+    print("|cffFFFF00SworkStats:|r " .. (enabled and "on" or "off"))
   else
-    print("|cffD8C690SworkStats:|r " .. (enabled and "on" or "off")
+    print("|cffFFFF00SworkStats:|r " .. (enabled and "on" or "off")
       .. " - use /ss toggle to switch.")
   end
 end
