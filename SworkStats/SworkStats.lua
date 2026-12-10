@@ -240,7 +240,7 @@ local function parseLine(rawText)
   local lower = string.lower(clean)
   lower = string.gsub(lower, "^%s+", "")
   lower = string.gsub(lower, "%s+$", "")
-  if string.match(lower, "^%(%%d+%%)%s*set:") then return nil end
+  if string.match(lower, "^%(%d+%)%s*set:") then return nil end
   if string.sub(lower, 1, 4) == "use:" then return nil end
   local body = lower
   if string.sub(body, 1, 6) == "equip:" then
