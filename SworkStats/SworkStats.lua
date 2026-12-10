@@ -277,6 +277,15 @@ local function getScanner()
   scanner = CreateFrame("GameTooltip", "SworkStatsScanner", nil, "GameTooltipTemplate")
   scanner:SetOwner(WorldFrame, "ANCHOR_NONE")
   scanner:Hide()
+  -- Pre-create line fonts (StatLogic/RatingBuster pattern): the template's
+  -- built-in pool can be too small, which truncates long item tooltips.
+  for i = 1, 60 do
+    if not _G["SworkStatsScannerTextLeft" .. i] then
+      local left = scanner:CreateFontString("SworkStatsScannerTextLeft" .. i, "ARTWORK", "GameTooltipText")
+      local right = scanner:CreateFontString("SworkStatsScannerTextRight" .. i, "ARTWORK", "GameTooltipText")
+      scanner:AddFontStrings(left, right)
+    end
+  end
   return scanner
 end
 
