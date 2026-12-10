@@ -655,7 +655,9 @@ local function addSummary(tooltip, candidateLink, candParsed, class, level)
   addRow(rows, state, "Agility", c.AGI, e.AGI, "int", COL.AGI)
   addRow(rows, state, "  Crit Chance (Agility)", c.critFromAgi, e.critFromAgi, "pct", COL.AGI)
   addRow(rows, state, "  Dodge (Agility)", c.dodgeFromAgi, e.dodgeFromAgi, "pct", COL.AGI)
-  addRow(rows, state, "  Ranged AP (Agility)", c.rapFromAgi, e.rapFromAgi, "int", COL.AGI)
+  if class == "HUNTER" or class == "ROGUE" then
+    addRow(rows, state, "  Ranged AP (Agility)", c.rapFromAgi, e.rapFromAgi, "int", COL.AGI)
+  end
 
   addRow(rows, state, "Stamina", c.STA, e.STA, "int", COL.STA)
   addRow(rows, state, "  Health (Stamina)", c.HP, e.HP, "int", COL.HP)
@@ -676,7 +678,12 @@ local function addSummary(tooltip, candidateLink, candParsed, class, level)
   addRow(rows, state, "Defense", c.DEFENSE, e.DEFENSE, "int", COL.DEFENSE)
   addRow(rows, state, "  Avoidance (Defense)", c.avoidanceDefOnly, e.avoidanceDefOnly, "pct", COL.DEFENSE)
   addRow(rows, state, "  Crit Avoid (Defense)", c.critAvoidFromDef, e.critAvoidFromDef, "pct", COL.DEFENSE)
-  addRow(rows, state, "Avoidance (Agility+Defense)", c.avoidanceTotal, e.avoidanceTotal, "pct", COL.DEFENSE)
+  local avoidLabel = "Avoidance"
+  local avoidParts = {}
+  if not isZero(c.dodgeFromAgi) or not isZero(e.dodgeFromAgi) then avoidParts[#avoidParts + 1] = "Agility" end
+  if not isZero(c.defPct) or not isZero(e.defPct) then avoidParts[#avoidParts + 1] = "Defense" end
+  if #avoidParts > 0 then avoidLabel = "Avoidance (" .. table.concat(avoidParts, "+") .. ")" end
+  addRow(rows, state, avoidLabel, c.avoidanceTotal, e.avoidanceTotal, "pct", COL.DEFENSE)
 
   addRow(rows, state, "Hit Chance", c.HITPCT, e.HITPCT, "pct", COL.HIT)
   addRow(rows, state, "Crit Chance", c.CRITPCT, e.CRITPCT, "pct", COL.HIT)
@@ -699,6 +706,7 @@ local function addSummary(tooltip, candidateLink, candParsed, class, level)
   end
 
   if not state.anyDelta then return end
+  tooltip:AddLine(" ")
   tooltip:AddLine("|cffFFFF00\206\163 SworkStats|r", 1, 1, 1)
   for i = 1, #rows do
     tooltip:AddDoubleLine(rows[i].label, rows[i].right, 1, 1, 1, 1, 1, 1)
@@ -730,6 +738,35 @@ local function tooltipItemLink(tooltip, tooltipData)
   return nil
 end
 
+-- Hide the client's native "If you replace this item..." comparison block on
+-- shopping tooltips. It duplicates the SworkStats summary.
+local function hideNativeComparison(tooltip)
+  local tipName = tooltip:GetName()
+  if not tipName then return end
+  local shown = tooltip:NumLines() or 0
+  local startIdx = nil
+  for i = 2, shown do
+    local fs = _G[tipName .. "TextLeft" .. i]
+    local text = fs and fs.GetText and fs:GetText()
+    if text then
+      local clean = string.gsub(text, "|c%x%x%x%x%x%x%x%x", "")
+      clean = string.gsub(clean, "|r", "")
+      if string.find(clean, "If you replace this item", 1, true)
+        or string.find(clean, "stat changes will occur", 1, true) then
+        startIdx = i
+        break
+      end
+    end
+  end
+  if not startIdx then return end
+  for i = startIdx, shown do
+    local left = _G[tipName .. "TextLeft" .. i]
+    local right = _G[tipName .. "TextRight" .. i]
+    if left then left:SetText("") left:Hide() end
+    if right then right:SetText("") right:Hide() end
+  end
+end
+
 local function processTooltipItem(tooltip, tooltipData)
   if not enabled or not tooltip then return end
   local name = tooltip:GetName()
@@ -746,6 +783,10 @@ local function processTooltipItem(tooltip, tooltipData)
   local parsed = parseLink(link)
   if not parsed or (parsed.numLines or 0) < 2 then return end
   applyInline(tooltip, parsed.numLines, class, level)
+  if name == "ShoppingTooltip1" or name == "ShoppingTooltip2"
+    or name == "ItemRefShoppingTooltip1" or name == "ItemRefShoppingTooltip2" then
+    hideNativeComparison(tooltip)
+  end
   if name == "GameTooltip" then
     addSummary(tooltip, link, parsed, class, level)
   end
