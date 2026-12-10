@@ -693,15 +693,23 @@ end
 -- 9. Tooltip handler and hooks
 -- =====================================================================
 
+local function isHyperlink(s)
+  return type(s) == "string"
+    and (string.find(s, "|Hitem:", 1, true) ~= nil or string.sub(s, 1, 5) == "item:")
+end
+
 local function tooltipItemLink(tooltip, tooltipData)
+  -- TooltipUtil first: on Forever, GameTooltip:GetItem() can return the item
+  -- name in the link slot at post-call time. GetDisplayedItem gives a real
+  -- hyperlink there (RatingBuster relies on it). Accept hyperlinks only.
+  if TooltipUtil and TooltipUtil.GetDisplayedItem then
+    local ok, _name, link = pcall(TooltipUtil.GetDisplayedItem, tooltip)
+    if ok and isHyperlink(link) then return link end
+  end
+  if tooltipData and isHyperlink(tooltipData.hyperlink) then return tooltipData.hyperlink end
   if tooltip.GetItem then
     local ok, _name, link = pcall(tooltip.GetItem, tooltip)
-    if ok and link then return link end
-  end
-  if tooltipData and tooltipData.hyperlink then return tooltipData.hyperlink end
-  if TooltipUtil and TooltipUtil.GetDisplayedItem then
-    local ok, link = pcall(TooltipUtil.GetDisplayedItem, tooltip)
-    if ok and link then return link end
+    if ok and isHyperlink(link) then return link end
   end
   return nil
 end
