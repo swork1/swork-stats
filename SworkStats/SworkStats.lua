@@ -485,9 +485,9 @@ end
 -- =====================================================================
 
 local EPS = 0.0001
-local DELTA_POS = "ff00ff00"
-local DELTA_NEG = "ffff0000"
-local DELTA_ZERO = "ff808080"
+local DELTA_POS = "ff87b77a"
+local DELTA_NEG = "ffc47a74"
+local DELTA_ZERO = "ff8a8a8a"
 
 local function isZero(v)
   return math.abs(v or 0) < EPS
@@ -500,7 +500,7 @@ local function deltaColor(delta)
 end
 
 -- kind: "int" | "pct" | "float" | "dps"
-local function formatValue(total, delta, kind)
+local function formatValue(total, delta, kind, totalColor)
   local totalText, deltaText
   if kind == "pct" then
     totalText = string.format("%.2f%%", total)
@@ -528,7 +528,9 @@ local function formatValue(total, delta, kind)
     if dd > 0 then signText = "+" elseif dd < 0 then signText = "-" end
     deltaText = string.format("(%s%d)", signText, math.abs(dd))
   end
-  return totalText .. " |c" .. deltaColor(delta) .. deltaText .. "|r"
+  local tc = totalColor or "ffffffff"
+  if isZero(total) then tc = DELTA_ZERO end
+  return "|c" .. tc .. totalText .. "|r |c" .. deltaColor(delta) .. deltaText .. "|r"
 end
 
 -- Trimmed 2dp percent for inline appends: 0.80 -> 0.8, 0.04 -> 0.04.
@@ -606,14 +608,14 @@ end
 -- =====================================================================
 
 local COL = {
-  STR = "ffff6b6b", AGI = "ff4fc3f7", STA = "ffffb74d",
-  INT = "ff9575cd", SPI = "fff48fb1", ARMOR = "ff8fa3bf",
-  DEFENSE = "ffffd54f", HIT = "ffff8a65", SPELL = "ff7986cb",
-  HP = "ffffb74d", MANA = "ff9575cd",
+  STR = "ffd98a8a", AGI = "ff8fb8c9", STA = "ffd9b380",
+  INT = "ffa79bcf", SPI = "ffcfa3b8", ARMOR = "ff9aa7b5",
+  DEFENSE = "ffcfc08a", HIT = "ffcf9a7a", SPELL = "ff93a1c4",
+  HP = "ffd9b380", MANA = "ffa79bcf",
 }
 local RES_COL = {
-  RES_FIRE = "ffff7043", RES_FROST = "ff80deea", RES_NATURE = "ff81c784",
-  RES_SHADOW = "ffba68c8", RES_ARCANE = "ffce93d8", RES_HOLY = "fffff59d",
+  RES_FIRE = "ffc98a6b", RES_FROST = "ff9fc3cf", RES_NATURE = "ffa3bfa0",
+  RES_SHADOW = "ffb39bc4", RES_ARCANE = "ffc4a3c9", RES_HOLY = "ffd3c69a",
 }
 local RES_LABEL = {
   RES_FIRE = "Fire Resistance", RES_FROST = "Frost Resistance",
@@ -629,7 +631,7 @@ local function addRow(rows, state, label, candVal, eqVal, kind, color)
   if not isZero(delta) then state.anyDelta = true end
   rows[#rows + 1] = {
     label = "|c" .. color .. label .. "|r",
-    right = formatValue(candVal, delta, kind),
+    right = formatValue(candVal, delta, kind, color),
   }
 end
 
@@ -704,7 +706,7 @@ local function addSummary(tooltip, candidateLink, candParsed, class, level)
 
   if not state.anyDelta then return end
   tooltip:AddLine("|cff808080" .. string.rep("-", 30) .. "|r", 1, 1, 1)
-  tooltip:AddLine("|cffFFFF00\206\163 SworkStats|r", 1, 1, 1)
+  tooltip:AddLine("|cffD8C690SworkStats|r", 1, 1, 1)
   for i = 1, #rows do
     tooltip:AddDoubleLine(rows[i].label, rows[i].right, 1, 1, 1, 1, 1, 1)
   end
@@ -849,9 +851,9 @@ SlashCmdList["SWORKSTATS"] = function(msg)
   cmd = string.gsub(cmd, "%s+$", "")
   if cmd == "toggle" then
     enabled = not enabled
-    print("|cffFFFF00SworkStats:|r " .. (enabled and "on" or "off"))
+    print("|cffD8C690SworkStats:|r " .. (enabled and "on" or "off"))
   else
-    print("|cffFFFF00SworkStats:|r " .. (enabled and "on" or "off")
+    print("|cffD8C690SworkStats:|r " .. (enabled and "on" or "off")
       .. " - use /ss toggle to switch.")
   end
 end
