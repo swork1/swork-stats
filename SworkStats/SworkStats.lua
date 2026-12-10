@@ -717,7 +717,7 @@ local function tooltipItemLink(tooltip, tooltipData)
   return nil
 end
 
-local function onTooltipItem(tooltip, tooltipData)
+local function processTooltipItem(tooltip, tooltipData)
   if not enabled or not tooltip then return end
   local name = tooltip:GetName()
   if name == "SworkStatsScanner" then return end
@@ -736,6 +736,19 @@ local function onTooltipItem(tooltip, tooltipData)
   if name == "GameTooltip" then
     addSummary(tooltip, link, parsed, class, level)
   end
+  -- Forever's processor re-applies lines after post-calls, wiping fontstring
+  -- edits made here. Show() forces the layout now so rewrites and appended
+  -- lines stick (RatingBuster's fontstring path does the same).
+  if tooltip.Show then tooltip:Show() end
+end
+
+local processing = {}
+local function onTooltipItem(tooltip, tooltipData)
+  if not tooltip or processing[tooltip] then return end
+  processing[tooltip] = true
+  local ok, err = pcall(processTooltipItem, tooltip, tooltipData)
+  processing[tooltip] = nil
+  if not ok then error(err) end
 end
 
 local function registerHooks()
