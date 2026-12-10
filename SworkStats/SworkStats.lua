@@ -529,7 +529,9 @@ local function formatValue(total, delta, kind, totalColor)
     deltaText = string.format("(%s%d)", signText, math.abs(dd))
   end
   if totalColor then
-    return "|c" .. totalColor .. totalText .. "|r |c" .. deltaColor(delta) .. deltaText .. "|r"
+    local tc = totalColor
+    if isZero(total) then tc = DELTA_ZERO end
+    return "|c" .. tc .. totalText .. "|r |c" .. deltaColor(delta) .. deltaText .. "|r"
   end
   return totalText .. " |c" .. deltaColor(delta) .. deltaText .. "|r"
 end
