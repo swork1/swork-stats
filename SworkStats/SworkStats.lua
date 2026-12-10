@@ -259,7 +259,7 @@ local function parseLine(rawText)
   local n = matchNum(body, "^%+(%d+) armor")
   if n then return "ARMOR", n end
   local base = string.match(body, "^([%d,]+)%s+armor")
-  if base then return "ARMOR", tonumber(string.gsub(base, ",", "")) end
+  if base then return "ARMOR", tonumber((string.gsub(base, ",", ""))) end
   return nil
 end
 
@@ -776,7 +776,7 @@ registerHooks()
 
 SLASH_SWORKSTATS1 = "/ss"
 SlashCmdList["SWORKSTATS"] = function(msg)
-  local cmd = string.lower(string.gsub(tostring(msg or ""), "^%s+", ""))
+  local cmd = string.lower((string.gsub(tostring(msg or ""), "^%s+", "")))
   cmd = string.gsub(cmd, "%s+$", "")
   if cmd == "toggle" then
     enabled = not enabled
