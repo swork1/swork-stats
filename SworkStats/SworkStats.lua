@@ -500,7 +500,7 @@ local function deltaColor(delta)
 end
 
 -- kind: "int" | "pct" | "float" | "dps"
-local function formatValue(total, delta, kind, totalColor)
+local function formatValue(total, delta, kind)
   local totalText, deltaText
   if kind == "pct" then
     totalText = string.format("%.2f%%", total)
@@ -527,11 +527,6 @@ local function formatValue(total, delta, kind, totalColor)
     local signText = ""
     if dd > 0 then signText = "+" elseif dd < 0 then signText = "-" end
     deltaText = string.format("(%s%d)", signText, math.abs(dd))
-  end
-  if totalColor then
-    local tc = totalColor
-    if isZero(total) then tc = DELTA_ZERO end
-    return "|c" .. tc .. totalText .. "|r |c" .. deltaColor(delta) .. deltaText .. "|r"
   end
   return totalText .. " |c" .. deltaColor(delta) .. deltaText .. "|r"
 end
@@ -611,14 +606,14 @@ end
 -- =====================================================================
 
 local COL = {
-  STR = "ffff5555", AGI = "ff55ff55", STA = "ffffaa33",
-  INT = "ff5599ff", SPI = "ffff99ff", ARMOR = "ffc0c0c0",
-  DEFENSE = "ffffd040", HIT = "ffff8040", SPELL = "ff8080ff",
-  HP = "ffffaa33", MANA = "ff5599ff",
+  STR = "ffff6b6b", AGI = "ff4fc3f7", STA = "ffffb74d",
+  INT = "ff9575cd", SPI = "fff48fb1", ARMOR = "ff8fa3bf",
+  DEFENSE = "ffffd54f", HIT = "ffff8a65", SPELL = "ff7986cb",
+  HP = "ffffb74d", MANA = "ff9575cd",
 }
 local RES_COL = {
-  RES_FIRE = "ffff6600", RES_FROST = "ff66ccff", RES_NATURE = "ff55ff55",
-  RES_SHADOW = "ffaa66ff", RES_ARCANE = "ffff66ff", RES_HOLY = "ffffe080",
+  RES_FIRE = "ffff7043", RES_FROST = "ff80deea", RES_NATURE = "ff81c784",
+  RES_SHADOW = "ffba68c8", RES_ARCANE = "ffce93d8", RES_HOLY = "fffff59d",
 }
 local RES_LABEL = {
   RES_FIRE = "Fire Resistance", RES_FROST = "Frost Resistance",
@@ -633,8 +628,8 @@ local function addRow(rows, state, label, candVal, eqVal, kind, color)
   if isZero(candVal) and isZero(delta) then return end
   if not isZero(delta) then state.anyDelta = true end
   rows[#rows + 1] = {
-    label = label,
-    right = formatValue(candVal, delta, kind, color),
+    label = "|c" .. color .. label .. "|r",
+    right = formatValue(candVal, delta, kind),
   }
 end
 
@@ -708,7 +703,7 @@ local function addSummary(tooltip, candidateLink, candParsed, class, level)
   end
 
   if not state.anyDelta then return end
-  tooltip:AddLine(" ")
+  tooltip:AddLine("|cff808080" .. string.rep("-", 30) .. "|r", 1, 1, 1)
   tooltip:AddLine("|cffFFFF00\206\163 SworkStats|r", 1, 1, 1)
   for i = 1, #rows do
     tooltip:AddDoubleLine(rows[i].label, rows[i].right, 1, 1, 1, 1, 1, 1)
