@@ -529,9 +529,9 @@ local function formatValue(total, delta, kind, totalColor)
     deltaText = string.format("(%s%d)", signText, math.abs(dd))
   end
   if totalColor then
-    return "|cff" .. totalColor .. totalText .. "|r |cff" .. deltaColor(delta) .. deltaText .. "|r"
+    return "|c" .. totalColor .. totalText .. "|r |c" .. deltaColor(delta) .. deltaText .. "|r"
   end
-  return totalText .. " |cff" .. deltaColor(delta) .. deltaText .. "|r"
+  return totalText .. " |c" .. deltaColor(delta) .. deltaText .. "|r"
 end
 
 -- Trimmed 2dp percent for inline appends: 0.80 -> 0.8, 0.04 -> 0.04.
