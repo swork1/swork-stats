@@ -276,7 +276,6 @@ local function getScanner()
   if scanner then return scanner end
   scanner = CreateFrame("GameTooltip", "SworkStatsScanner", nil, "GameTooltipTemplate")
   scanner:SetOwner(WorldFrame, "ANCHOR_NONE")
-  scanner:Hide()
   -- Pre-create line fonts (StatLogic/RatingBuster pattern): the template's
   -- built-in pool can be too small, which truncates long item tooltips.
   for i = 1, 60 do
@@ -288,6 +287,10 @@ local function getScanner()
   end
   return scanner
 end
+
+-- Create at load, like StatLogic's scanner. Creating the frame lazily inside
+-- a tooltip post-call left it unpopulated on Forever (NumLines stayed 0).
+getScanner()
 
 local function scannerLineText(index)
   local name = "SworkStatsScannerTextLeft" .. index
